@@ -383,6 +383,8 @@ para("EdgeSense-LLM shows that a complete camera-free safety loop can be built f
      "wheel spin rather than from the room, so the next step is to detect those disturbances on the robot (from the "
      "motor current or an IMU) and skip the affected sensing stops. Source code, firmware and result files: https://github.com/hari-sampatirao/edgesense-llm.")
 
+para("Data availability: the raw CSI recordings, robot range logs and live-trial decision logs are openly available "
+     "on Zenodo (CC BY 4.0): https://doi.org/10.5281/zenodo.24669078.", italic=True, size=10)
 para("Data statement: all numbers reported are from real measurements on the described hardware; no data were "
      "fabricated or simulated.", italic=True, size=10)
 

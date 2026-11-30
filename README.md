@@ -3,6 +3,7 @@
 **Wi-Fi Sensing and an Edge LLM in a Mobile-Robot Safety Loop**
 
 Paper (SSRN preprint): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7769658
+Dataset (Zenodo): https://doi.org/10.5281/zenodo.24669078
 
 A research prototype that asks: can Wi-Fi signals, read by cheap ESP32 boards, tell a small robot that a person is
 nearby, and does putting an LLM in the decision loop make the robot safer?
@@ -46,7 +47,7 @@ All numbers are real measurements from one home, one person and one robot (see t
 | `docs/project_plan.md` | Original research plan |
 | `idf-env.ps1` | Loads the ESP-IDF environment in PowerShell |
 
-Raw CSI recordings (`data/sessions/`, ~193 MB) are not in git.
+Raw CSI recordings and live-trial logs are not in git; they are on Zenodo: https://doi.org/10.5281/zenodo.24669078 (unzip into `data/` as `data/sessions/` and `data/trials/` to run the evaluation tools).
 
 ## Hardware
 Two ESP32 dev boards, a LAFVIN 4WD smart robot car kit (L298N driver, HC-SR04 ultrasonic sensor), and an edge
