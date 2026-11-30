@@ -1,0 +1,474 @@
+{
+ "task": "walking THROUGH vs NEARBY with varied positions, config results/frozen_config_tvn_v2_2026-10-01.json",
+ "model": "gemini-3.5-flash-lite (Google Gemini native generateContent API, free tier), temperature 0, JSON-schema answer, thinkingLevel low",
+ "prompts": "same frozen SYSTEM_PLAIN / PHYSICS_HINT / 48 training blocks as few-shot examples as the 7B runs (tools/through_vs_near.py llm --provider gemini)",
+ "test_blocks": "24 (sessions 20261001_161951, 20261001_162845)",
+ "run_date": "2026-11-29",
+ "results": {
+  "plain": {
+   "accuracy": "14/24 (58.3%)",
+   "through": "8/12",
+   "nearby": "6/12"
+  },
+  "physics": {
+   "accuracy": "13/24 (54.2%)",
+   "through": "7/12",
+   "nearby": "6/12"
+  },
+  "fewshot": {
+   "accuracy": "13/24 (54.2%)",
+   "through": "7/12",
+   "nearby": "6/12"
+  }
+ },
+ "latency_p50_ms": {
+  "plain": 811,
+  "physics": 730,
+  "fewshot": 923
+ },
+ "run_notes": "A first pass without retries hit HTTP 429 (rate limit) on 1 plain and 5 physics blocks and HTTP 503 on 3 few-shot blocks; errors default to NEARBY, so those passes were discarded and rerun with back-off (429/503 retried, 4 s pacing). The counted runs have 0 errors. Discarded passes for reference: plain 15/24 (1 error), physics 12/24 (5 errors), few-shot 15/24 (3 errors, all on 'near' blocks, so inflated).",
+ "comparison_same_blocks": {
+  "rule_rssi_std_ge_1.75": "14/24 (58.3%)",
+  "7b_plain/physics/fewshot": "13/24, 13/24, 14/24"
+ },
+ "per_block": {
+  "plain": [
+   {
+    "session": "20261001_161951",
+    "start": 1790896844.16073,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896873.669607,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896903.191856,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896932.710744,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896962.433269,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896991.922553,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897021.246425,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897050.782708,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897080.28861,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897109.795215,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897139.435356,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897168.839914,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897378.081355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897407.452437,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897437.143033,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897466.512808,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897496.119767,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897525.574811,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897555.11378,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897584.81355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897614.314029,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897643.697798,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897673.203448,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897702.894606,
+    "label": "cross",
+    "pred": "cross"
+   }
+  ],
+  "physics": [
+   {
+    "session": "20261001_161951",
+    "start": 1790896844.16073,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896873.669607,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896903.191856,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896932.710744,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896962.433269,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896991.922553,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897021.246425,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897050.782708,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897080.28861,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897109.795215,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897139.435356,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897168.839914,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897378.081355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897407.452437,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897437.143033,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897466.512808,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897496.119767,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897525.574811,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897555.11378,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897584.81355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897614.314029,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897643.697798,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897673.203448,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897702.894606,
+    "label": "cross",
+    "pred": "cross"
+   }
+  ],
+  "fewshot": [
+   {
+    "session": "20261001_161951",
+    "start": 1790896844.16073,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896873.669607,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896903.191856,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896932.710744,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896962.433269,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790896991.922553,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897021.246425,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897050.782708,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897080.28861,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897109.795215,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897139.435356,
+    "label": "near",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_161951",
+    "start": 1790897168.839914,
+    "label": "cross",
+    "pred": "near"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897378.081355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897407.452437,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897437.143033,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897466.512808,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897496.119767,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897525.574811,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897555.11378,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897584.81355,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897614.314029,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897643.697798,
+    "label": "cross",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897673.203448,
+    "label": "near",
+    "pred": "cross"
+   },
+   {
+    "session": "20261001_162845",
+    "start": 1790897702.894606,
+    "label": "cross",
+    "pred": "cross"
+   }
+  ]
+ }
+}

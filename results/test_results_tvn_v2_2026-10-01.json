@@ -1,0 +1,17 @@
+{
+  "task": "walking THROUGH vs NEARBY with varied positions, config results/frozen_config_tvn_v2_2026-10-01.json, run once",
+  "test_blocks": "24 (12 through: 4 middle + 8 close to a board; 12 nearby: 8 close to a board + 4 alongside)",
+  "results": {
+    "rule_rssi_std_ge_1.75 (train 41/48)": {"accuracy": "14/24 (58.3%)", "through": "8/12", "nearby": "6/12"},
+    "7b_plain":   {"accuracy": "13/24 (54.2%)", "through": "1/12",  "nearby": "12/12", "latency_p50_ms": 2409},
+    "7b_physics": {"accuracy": "13/24 (54.2%)", "through": "10/12", "nearby": "3/12",  "latency_p50_ms": 2640},
+    "7b_fewshot_48_examples": {"accuracy": "14/24 (58.3%)", "through": "8/12", "nearby": "6/12", "latency_p50_ms": 2625}
+  },
+  "by_kind_of_walk_llm": {
+    "cross/middle":     {"plain": "0/4", "physics": "4/4", "fewshot": "4/4"},
+    "cross/near board": {"plain": "1/8", "physics": "6/8", "fewshot": "4/8"},
+    "near/alongside":   {"plain": "4/4", "physics": "1/4", "fewshot": "2/4"},
+    "near/near board":  {"plain": "8/8", "physics": "2/8", "fewshot": "4/8"}
+  },
+  "conclusion": "With varied walking positions every approach is close to chance (54-58%). Crossing in the middle of the 6 ft line is reliably recognised (physics/fewshot 4/4); crossing close to a board looks like walking nearby at 2 ft board height. The earlier 71-75% (v1 protocol) was optimistic because positions were not varied. The LLM cannot recover information the RSSI/CSI features do not carry."
+}

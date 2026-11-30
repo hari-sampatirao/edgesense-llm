@@ -1,0 +1,21 @@
+{
+  "config": "results/frozen_config_2026-09-30.json (threshold 1.5x / 1 s; LLM Qwen2.5-7B prompt v3_rules, no previous action)",
+  "run": "single run on both test sessions; per-tick data on the edge server at ~/edgesense/results/test_ticks_frozen.csv, LLM calls at test_calls_frozen.csv",
+  "combined_test": {
+    "threshold": {"idle_false_alarm_pct": 2.6, "motion_detected_pct": 50.3, "motion_phases_caught": "4 of 6", "delay_median_s": 3.6},
+    "llm_v3_rules": {"idle_false_alarm_pct": 11.3, "motion_detected_pct": 54.6, "pause_pct": 44.5, "motion_phases_caught": "6 of 6", "delay_median_s": 3.3,
+                     "latency_ms": {"p50": 536, "p95": 614}, "calls": 468, "errors": 0, "waited_for_shared_server_s": 0.0}
+  },
+  "post_hoc_per_session": {
+    "test1_20260930_210626": {
+      "note": "anomalous: almost no motion signal (cross ratio median 1.06, near 1.04; dev had 1.88 / 1.69). Same session had ~19% UDP loss. Cause unknown - ask the user what differed.",
+      "threshold": {"idle_fa_pct": 0, "cross_pct": 19, "near_pct": 0},
+      "llm": {"idle_fa_pct": 11, "cross_pct": 31, "near_pct": 8}
+    },
+    "test2_20260930_211354": {
+      "note": "signal comparable to dev (cross 1.75, near 1.90)",
+      "threshold": {"idle_fa_pct": 5, "cross_pct": 84, "near_pct": 96},
+      "llm": {"idle_fa_pct": 12, "cross_pct": 79, "near_pct": 100}
+    }
+  }
+}

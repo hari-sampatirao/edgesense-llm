@@ -1,0 +1,20 @@
+{
+  "task": "walking THROUGH vs NEARBY, 24 test blocks, same frozen prompts as results/frozen_config_tvn_2026-10-01.json",
+  "model_14b": "Qwen/Qwen2.5-14B-Instruct-AWQ (vLLM 0.26, temporary server on the ATOM: localhost:8200, gpu-memory-utilization 0.13, enforce-eager; stopped and deleted afterwards)",
+  "harness_fix": "constrained JSON decoding sometimes ends in whitespace until max_tokens (no closing brace); the grammar-restricted action field comes first and is now recovered by the parser. Earlier 14B runs (tvn_test14b_*, tvn_v2_14b_*) are INVALID: unparseable replies defaulted to NEARBY.",
+  "results_valid": {
+    "rule_rssi_dip_ge_6.5dB": {"accuracy": "17/24 (70.8%)", "through": "12/12", "nearby": "5/12"},
+    "7b_plain":   {"accuracy": "10/24 (41.7%)", "through": "1/12",  "nearby": "9/12", "latency_p50_ms": 2057, "recovered_replies": 1},
+    "7b_physics": {"accuracy": "13/24 (54.2%)", "through": "12/12", "nearby": "1/12", "latency_p50_ms": 2048, "recovered_replies": 0},
+    "7b_fewshot": {"accuracy": "18/24 (75.0%)", "through": "12/12", "nearby": "6/12", "latency_p50_ms": 2802, "recovered_replies": 0},
+    "14b_plain":   {"accuracy": "15/24 (62.5%)", "through": "12/12", "nearby": "3/12", "latency_p50_ms": 8448, "recovered_replies": 13},
+    "14b_physics": {"accuracy": "15/24 (62.5%)", "through": "12/12", "nearby": "3/12", "latency_p50_ms": 1814, "recovered_replies": 10},
+    "14b_fewshot": {"accuracy": "18/24 (75.0%)", "through": "12/12", "nearby": "6/12", "latency_p50_ms": 1790, "recovered_replies": 7}
+  },
+  "notes": [
+    "14B is clearly better than 7B zero-shot (62.5% vs 41.7% plain), equal with examples (75%); none is significantly better than the RSSI rule (70.8%) at n=24",
+    "every approach misses at least half of the NEARBY test blocks: on test, walking nearby produced deep RSSI dips that on dev only occurred when crossing (distribution shift, likely walking very close to a board)",
+    "14B latencies include replies that ran on to max_tokens with whitespace (~8.4 s); a whitespace-free grammar setting would remove that",
+    "shared server idle throughout (0 s waited), HTTP 200 before/after; memory back to 33 GB available after cleanup"
+  ]
+}

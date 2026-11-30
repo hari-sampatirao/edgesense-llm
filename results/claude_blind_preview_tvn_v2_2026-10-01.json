@@ -1,0 +1,11 @@
+{
+  "status": "PREVIEW ONLY - not for the paper's main table",
+  "method": "Claude Opus via three independent Claude Code sub-agents (fresh context each), each allowed to read only its own prompt file; same frozen system prompts and the same 24 v2 test blocks as the local models, shuffled into IDs B01-B24; answer key kept only on the edge server and applied afterwards. Not the API: no temperature control, Claude Code harness prompt present, no latency measurement.",
+  "results": {
+    "opus_plain":   {"accuracy": "12/24 (50.0%)", "through": "6/12", "nearby": "6/12", "cross_middle": "2/4", "cross_near_board": "4/8", "near_alongside": "2/4", "near_near_board": "4/8"},
+    "opus_physics": {"accuracy": "13/24 (54.2%)", "through": "7/12", "nearby": "6/12", "cross_middle": "3/4", "cross_near_board": "4/8", "near_alongside": "2/4", "near_near_board": "4/8"},
+    "opus_fewshot": {"accuracy": "13/24 (54.2%)", "through": "7/12", "nearby": "6/12", "cross_middle": "3/4", "cross_near_board": "4/8", "near_alongside": "2/4", "near_near_board": "4/8"}
+  },
+  "comparison_same_blocks": {"rule": "14/24 (58.3%)", "7b_plain": "13/24", "7b_physics": "13/24", "7b_fewshot": "14/24"},
+  "observation": "All three Opus runs used the same strategy (THROUGH = repeated deep RSSI drops with high motion) and agreed on 23 of 24 blocks. In these test sessions half of the 'near a board' walks produced deep drops and half of the 'cross near a board' walks did not, so a top model is also at chance: the limit is the information in the signal, not model capability."
+}

@@ -1,0 +1,22 @@
+# Local environments and editor settings
+.venv*/
+.vscode/
+__pycache__/
+*.pyc
+
+# ESP-IDF build output and local config (sdkconfig holds the Wi-Fi passwords!)
+build/
+sdkconfig
+sdkconfig.old
+ESP32-CSI-Tool/.git-upstream/
+.idea/
+
+# Raw CSI recordings (193 MB) are kept out of git; publish them separately (e.g. Zenodo) for the paper
+data/
+
+# Secrets
+.env
+*.key
+
+# Superseded handoff note (content is in docs/notebook)
+EdgeSense-LLM_Handoff_to_VSCode.md

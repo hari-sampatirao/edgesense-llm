@@ -1,0 +1,21 @@
+{
+  "task": "walking THROUGH vs NEARBY (blocks), config results/frozen_config_tvn_2026-10-01.json, run once",
+  "test_blocks": 24,
+  "results": {
+    "rule_rssi_dip_ge_6.5dB": {"accuracy": "17/24 (70.8%)", "through_recall": "12/12", "nearby_recall": "5/12"},
+    "llm_plain":   {"accuracy": "10/24 (41.7%)", "through_recall": "1/12",  "nearby_recall": "9/12", "latency_p50_ms": 2021},
+    "llm_physics": {"accuracy": "13/24 (54.2%)", "through_recall": "12/12", "nearby_recall": "1/12", "latency_p50_ms": 2053},
+    "llm_fewshot": {"accuracy": "18/24 (75.0%)", "through_recall": "12/12", "nearby_recall": "6/12", "latency_p50_ms": 2812}
+  },
+  "per_session_post_hoc": {
+    "plain": {"20261001_062750": "6/12", "20261001_063714": "4/12"},
+    "physics": {"20261001_062750": "6/12", "20261001_063714": "7/12"},
+    "fewshot": {"20261001_062750": "10/12", "20261001_063714": "8/12"}
+  },
+  "notes": [
+    "n=24: few-shot (18) vs rule (17) differs by one block - not a significant difference; 95% CI for 18/24 is roughly 53-90%",
+    "zero-shot 7B is at or below chance; the physics hint flips it to answering THROUGH almost always",
+    "all approaches miss many NEARBY blocks on test: nearby walking produced deeper RSSI dips than on dev (distribution shift)",
+    "LLM outputs include a reason, hence ~2-2.8 s per answer; shared server was idle throughout (0 s waited)"
+  ]
+}

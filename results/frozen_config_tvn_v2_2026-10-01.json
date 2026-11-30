@@ -1,0 +1,13 @@
+{
+  "task": "walking THROUGH vs NEARBY, varied positions (through_vs_near_v2 protocol), 6 ft apart, 2 ft high",
+  "frozen_at": "2026-10-01, after a dev-only feature look and before any approach was run on the v2 test sessions",
+  "train_sessions": ["20261001_061812", "20261001_062750", "20261001_063714", "20261001_161106 (v2 dev)"],
+  "test_sessions": ["20261001_161951", "20261001_162845 (7% loss; mark 12 rebuilt from protocol timing)"],
+  "approaches": {
+    "rule": "single feature + cut-off chosen on the 48 training blocks (tools/through_vs_near.py baseline)",
+    "llm_7b_plain": "Qwen2.5-7B-Instruct (shared vLLM, read-only, yielding), prompt SYSTEM_PLAIN unchanged",
+    "llm_7b_physics": "as plain + PHYSICS_HINT unchanged",
+    "llm_7b_fewshot": "as plain + all 48 training blocks as labelled examples"
+  },
+  "dev_observation": "v2 dev: crossing in the MIDDLE gives deep RSSI dips (13-17 dB); crossing close to a board (3-4 dB) looks like walking nearby (3-5 dB)"
+}

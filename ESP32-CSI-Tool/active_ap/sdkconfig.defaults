@@ -1,0 +1,17 @@
+# Settings required by ESP32-CSI-Tool README (applied automatically on first build)
+
+# Note: flash speed is not set here (CMake builds ignore it). Flash with `idf.py -b 115200 ...`
+# because 921600 crashed esptool on this CP2102 board during initial testing.
+
+# 921600 baud for both console output and idf.py monitor (higher = better CSI sample rate)
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+CONFIG_ESPTOOLPY_MONITOR_BAUD_OTHER=y
+CONFIG_ESPTOOLPY_MONITOR_BAUD_OTHER_VAL=921600
+
+# Enable CSI in the Wi-Fi driver
+CONFIG_ESP32_WIFI_CSI_ENABLED=y
+
+# 1 kHz FreeRTOS tick so packet timing is accurate
+CONFIG_FREERTOS_HZ=1000

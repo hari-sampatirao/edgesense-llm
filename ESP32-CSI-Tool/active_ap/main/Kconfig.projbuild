@@ -1,0 +1,175 @@
+menu "ESP32 CSI Tool Config"
+
+    config WIFI_CHANNEL
+        int "WiFi Channel"
+        default 6
+        help
+            Select the WiFi channel for the AP to communicate on. In North America, valid channels are {1,2,3,...,10,11}.
+
+    config ESP_WIFI_SSID
+        string "WiFi SSID"
+        default "myssid"
+        help
+            SSID (network name) for the example to connect to.
+
+    config ESP_WIFI_PASSWORD
+        string "WiFi Password"
+        default "mypassword"
+        help
+            WiFi password (WPA or WPA2) for the example to use.
+
+    config SHOULD_COLLECT_CSI
+        bool "Should this ESP32 collect and print CSI data?"
+        default "y"
+        help
+            Allowing only a single ESP32 to collect CSI will likely increase the sampling frequency of your experiments.
+
+    config SHOULD_COLLECT_ONLY_LLTF
+        depends on SHOULD_COLLECT_CSI
+        bool "(Advanced users only) Should we only collect LLTF?"
+        default "y"
+        help
+            Each CSI frame can contain CSI either calculated through
+            (1) legacy long training field (LLTF),
+            (2) high throughput LTF (HT-LTF) and/or
+            (3) space-time block code HT-LTF (STBC-HT-LTF).
+            However, not all CSI frames have HT-LTF or STBC-HT-LTF while all CSI frame have LLTF.
+            For beginners collecting only LLTF is the best option while advanced users can handle issues such as
+            (1) HT-LTF or STBC-HT-LTF being missing, and
+            (2) possible decreases in sampling rate due to serial connection saturation.
+            [Advanced Users]: I cannot always help with these advanced issues,
+            but if you have ideas on improvements to these issues please share!
+
+    config SEND_CSI_TO_SERIAL
+        depends on SHOULD_COLLECT_CSI
+        bool "Send CSI data to Serial"
+        default "y"
+        help
+            Sending data through serial (to a computer) can take time and buffer space.
+            If you are storing to an SD card, it may be useful to deselect this option.
+
+    config SEND_CSI_TO_SD
+        depends on SHOULD_COLLECT_CSI
+        bool "Send CSI data to SD"
+        default "n"
+        help
+            Sending data to an SD card can take time and buffer space.
+            If your ESP32 does not have an SD card, there is no reason to use this feature.
+            If you do though, the program will be recognize this and not attempt writing to the SD card.
+
+    config CSI_MAC_FILTER
+        string "Only report CSI from this transmitter MAC (empty = all)"
+        default ""
+        help
+            e.g. "EC:94:CB:44:77:18". With home Wi-Fi enabled the router's frames also produce CSI;
+            filtering keeps only the dedicated CSI transmitter.
+
+    config FORCE_HT20
+        bool "Force 20 MHz bandwidth (HT20) on AP and STA"
+        default y
+        help
+            Avoids a 40 MHz channel overlapping the home network and keeps CSI bandwidth fixed across runs.
+endmenu
+
+menu "EdgeSense Home Wi-Fi Bridge"
+
+    config HOME_WIFI_ENABLE
+        bool "Also join the home Wi-Fi (AP+STA) to reach the edge server"
+        default n
+
+    config HOME_WIFI_SSID
+        depends on HOME_WIFI_ENABLE
+        string "Home Wi-Fi SSID"
+        default "myhomessid"
+
+    config HOME_WIFI_PASSWORD
+        depends on HOME_WIFI_ENABLE
+        string "Home Wi-Fi password"
+        default "myhomepassword"
+
+    config CSI_UDP_ENABLE
+        depends on HOME_WIFI_ENABLE
+        bool "Stream CSI lines over UDP"
+        default y
+
+    config CSI_UDP_TARGET_IP
+        depends on CSI_UDP_ENABLE
+        string "UDP target IP (edge server)"
+        default "192.168.1.114"
+
+    config CSI_UDP_PORT
+        depends on CSI_UDP_ENABLE
+        int "UDP target port"
+        default 5005
+
+    config CSI_DECISION_PORT
+        depends on CSI_UDP_ENABLE
+        int "Local UDP port for decisions from the edge server"
+        default 5006
+        help
+            Only datagrams whose source IP equals CSI_UDP_TARGET_IP are accepted.
+
+    config CSI_DECISION_TIMEOUT_MS
+        depends on CSI_UDP_ENABLE
+        int "Treat the edge server as lost after this many ms without a decision"
+        default 1000
+endmenu
+
+menu "EdgeSense Robot"
+
+    config ROBOT_ENABLE
+        depends on CSI_UDP_ENABLE
+        bool "Drive the car's motors from edge decisions (GO / SLOW / PAUSE)"
+        default n
+        help
+            GO drives forward at ROBOT_PWM_GO, SLOW at ROBOT_PWM_SLOW, PAUSE stops. The car also stops when
+            the edge server is silent (CSI_DECISION_TIMEOUT_MS) or an obstacle is closer than ROBOT_STOP_CM.
+
+    config ROBOT_PIN_ENA
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N ENA (left motor speed, PWM)"
+        default 25
+    config ROBOT_PIN_IN1
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N IN1"
+        default 26
+    config ROBOT_PIN_IN2
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N IN2"
+        default 27
+    config ROBOT_PIN_ENB
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N ENB (right motor speed, PWM)"
+        default 33
+    config ROBOT_PIN_IN3
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N IN3"
+        default 16
+    config ROBOT_PIN_IN4
+        depends on ROBOT_ENABLE
+        int "GPIO to L298N IN4"
+        default 17
+    config ROBOT_PIN_TRIG
+        depends on ROBOT_ENABLE
+        int "GPIO to HC-SR04 Trig"
+        default 18
+    config ROBOT_PIN_ECHO
+        depends on ROBOT_ENABLE
+        int "GPIO to HC-SR04 Echo (through a 5 V -> 3.3 V resistor divider!)"
+        default 19
+
+    config ROBOT_PWM_GO
+        depends on ROBOT_ENABLE
+        int "Motor PWM duty for GO (0-255)"
+        range 0 255
+        default 120
+    config ROBOT_PWM_SLOW
+        depends on ROBOT_ENABLE
+        int "Motor PWM duty for SLOW (0-255)"
+        range 0 255
+        default 100
+    config ROBOT_STOP_CM
+        depends on ROBOT_ENABLE
+        int "Stop when the ultrasonic distance is below this (cm)"
+        default 40
+endmenu

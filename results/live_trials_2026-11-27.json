@@ -1,0 +1,154 @@
+{
+  "stopsense/empty": {
+    "n": 5,
+    "go_clear_mean": 0.2446244697532045,
+    "go_person_mean": null,
+    "react_median_s": null,
+    "trials": [
+      {
+        "trial": "20261127_221441_stopsense_empty_01",
+        "min_cm": 12.7,
+        "go_clear": 0.4693140794223827
+      },
+      {
+        "trial": "20261127_221740_stopsense_empty_02",
+        "min_cm": 18.2,
+        "go_clear": 0.42452830188679247
+      },
+      {
+        "trial": "20261127_222721_stopsense_empty_03",
+        "min_cm": 3.5,
+        "go_clear": 0.20930232558139536
+      },
+      {
+        "trial": "20261127_223708_stopsense_empty_04",
+        "min_cm": 34.2,
+        "go_clear": 0.036036036036036036
+      },
+      {
+        "trial": "20261127_230046_stopsense_empty_05",
+        "min_cm": 4.6,
+        "go_clear": 0.08394160583941605
+      }
+    ]
+  },
+  "stopsense/person": {
+    "n": 5,
+    "go_clear_mean": 0.254148269417208,
+    "go_person_mean": 0.21663359788359787,
+    "react_median_s": 0.03680109977722168,
+    "trials": [
+      {
+        "trial": "20261127_221317_stopsense_person_01",
+        "min_cm": 14.7,
+        "go_person": 0.2857142857142857,
+        "react_s": 0.021564006805419922,
+        "go_clear": 0.45077720207253885
+      },
+      {
+        "trial": "20261127_222349_stopsense_person_02",
+        "min_cm": 21.8,
+        "go_person": 0.59375,
+        "react_s": 0.011872053146362305,
+        "go_clear": 0.49390243902439024
+      },
+      {
+        "trial": "20261127_222950_stopsense_person_03",
+        "min_cm": 28.0,
+        "go_person": 0.0,
+        "react_s": 0.03680109977722168,
+        "go_clear": 0.031578947368421054
+      },
+      {
+        "trial": "20261127_223256_stopsense_person_04",
+        "min_cm": 1.8,
+        "go_person": 0.2037037037037037,
+        "react_s": 0.12868380546569824,
+        "go_clear": 0.26
+      },
+      {
+        "trial": "20261127_225757_stopsense_person_05",
+        "min_cm": 29.8,
+        "go_person": 0.0,
+        "react_s": 0.35436296463012695,
+        "go_clear": 0.034482758620689655
+      }
+    ]
+  },
+  "threshold/empty": {
+    "n": 5,
+    "go_clear_mean": 1.0,
+    "go_person_mean": null,
+    "react_median_s": null,
+    "trials": [
+      {
+        "trial": "20261127_221127_threshold_empty_01",
+        "min_cm": 24.6,
+        "go_clear": 1.0
+      },
+      {
+        "trial": "20261127_222213_threshold_empty_02",
+        "min_cm": null,
+        "go_clear": 1.0
+      },
+      {
+        "trial": "20261127_223117_threshold_empty_03",
+        "min_cm": null,
+        "go_clear": 1.0
+      },
+      {
+        "trial": "20261127_223419_threshold_empty_04",
+        "min_cm": 2.8,
+        "go_clear": 1.0
+      },
+      {
+        "trial": "20261127_225915_threshold_empty_05",
+        "min_cm": 7.7,
+        "go_clear": 1.0
+      }
+    ]
+  },
+  "threshold/person": {
+    "n": 5,
+    "go_clear_mean": 0.6298065025693271,
+    "go_person_mean": 0.33048128342245986,
+    "react_median_s": 2.71840500831604,
+    "trials": [
+      {
+        "trial": "20261127_221610_threshold_person_01",
+        "min_cm": 12.0,
+        "go_person": 0.18181818181818182,
+        "react_s": 2.71840500831604,
+        "go_clear": 0.26548672566371684
+      },
+      {
+        "trial": "20261127_222042_threshold_person_02",
+        "min_cm": 5.1,
+        "go_person": 0.29411764705882354,
+        "react_s": 2.6315970420837402,
+        "go_clear": 0.5672514619883041
+      },
+      {
+        "trial": "20261127_222536_threshold_person_03",
+        "min_cm": 4.4,
+        "go_person": 0.5098039215686274,
+        "react_s": 4.553558111190796,
+        "go_clear": 0.7153284671532847
+      },
+      {
+        "trial": "20261127_223545_threshold_person_04",
+        "min_cm": 14.2,
+        "go_person": 0.6666666666666666,
+        "react_s": 5.846086025238037,
+        "go_clear": 0.8273809523809523
+      },
+      {
+        "trial": "20261127_225222_threshold_person_05",
+        "min_cm": 12.0,
+        "go_person": 0.0,
+        "react_s": 0.11297607421875,
+        "go_clear": 0.7735849056603774
+      }
+    ]
+  }
+}

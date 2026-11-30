@@ -1,0 +1,18 @@
+{
+  "task": "walking THROUGH the TX-RX line vs walking NEARBY (through_vs_near protocol, 6 ft apart, 2 ft high)",
+  "frozen_at": "2026-10-01, after a dev-only sanity check and before any approach was run on the test sessions",
+  "unit": "one block = middle of each 10 s cross/near phase (start+3 s .. end-1 s); RSSI relative to the same session's idle median",
+  "dev_session": "20261001_061812",
+  "test_sessions": ["20261001_062750", "20261001_063714"],
+  "approaches": {
+    "rule": "single feature + cut-off chosen on dev by accuracy (margin tie-break): through if rssi_dip >= 6.50 dB",
+    "llm_plain": "Qwen/Qwen2.5-7B-Instruct, temperature 0, json_schema {THROUGH, NEARBY} + reason; per-second RSSI minima and motion-ratio maxima + summary; no hint (tools/through_vs_near.py SYSTEM_PLAIN)",
+    "llm_physics": "as llm_plain + line-of-sight blocking hint (PHYSICS_HINT)",
+    "llm_fewshot": "as llm_plain + the 12 labelled dev blocks as examples in the system prompt (no physics hint)"
+  },
+  "dev_sanity_in_sample": {
+    "rule": "11/12", "llm_plain": "8/12 (through 2/6, nearby 6/6)", "llm_physics": "7/12 (through 5/6, nearby 2/6)",
+    "llm_latency_with_reason_ms": "2180-2560 p50"
+  },
+  "observed_on_dev": "7B model makes numeric reasoning errors (e.g. '-3 dB ... less than 6 dB' -> THROUGH) and leaks Chinese tokens into reasons"
+}
