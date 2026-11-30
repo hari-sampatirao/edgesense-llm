@@ -186,7 +186,7 @@ Gemini llm_ego rerun done: stopped 63.4 %, moving 56.0 % (1 error/677, p50 719 m
 Problems on the day:
 - **Ultrasonic far echoes weak**: at ~12 ft (378 cm) only 25–30 % of readings echoed (yesterday ~100 %).
 - **Latched stop + dropouts = car stuck.** Readings < 40 cm (hand test, end of the previous run at the wall) latch
-  the stop; release needs 5 consecutive ≥ 55 cm readings, which dropouts prevent. Three runs repeated (06 ×2, 08).
+  the stop; release needs 5 consecutive ≥ 55 cm readings, which dropouts prevent. Three runs repeated (06 ×2, 08); two more attempts (08, 13) were aborted after 20 s because board T had dropped off after a power-cycle (no CSI). All 5 are kept in the dataset, marked not counted.
   Workaround: hold a book 2–3 ft in front of the sensor for ~2 s after repositioning. Power-cycling the car also
   clears it, but then **board T does not rejoin board R's AP** until T is replugged.
 - Firmware idea (not done): release the latch after N s of no-echo when the edge is GO, or treat steady far readings
