@@ -38,3 +38,6 @@ Raw CSI recordings (`data/sessions/`, ~193 MB) are not in git.
 ## Status (2026-11-27)
 - CSI link ~98 fps, round trip ~40–55 ms; 11 labelled sessions; threshold vs LLM evaluation done.
 - Robot car rewired to the ESP32 and all wheels-lifted closed-loop tests passed. Next: floor test, LLM policy live.
+
+## License
+MIT, see `LICENSE`. `ESP32-CSI-Tool/` is based on Steven M. Hernandez's ESP32 CSI Tool (MIT, see `ESP32-CSI-Tool/LICENSE`).
