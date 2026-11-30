@@ -2,6 +2,8 @@
 
 **Wi-Fi Sensing and an Edge LLM in a Mobile-Robot Safety Loop**
 
+Paper (SSRN preprint): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7769658
+
 A research prototype that asks: can Wi-Fi signals, read by cheap ESP32 boards, tell a small robot that a person is
 nearby, and does putting an LLM in the decision loop make the robot safer?
 
@@ -60,7 +62,7 @@ server with an NVIDIA GPU running vLLM (Qwen2.5-7B-Instruct). Wiring: `docs/robo
 ## Status (2026-11-29)
 - All experiments done: offline evaluations (fixed and moving receiver), cloud-LLM baseline, edge power, and 30 live
   closed-loop trials.
-- Paper draft complete; preprint (SSRN) in preparation.
+- Paper submitted to SSRN on 2026-11-29 (abstract ID 7769658, license CC BY); journal version to follow.
 - Next: detect the robot's own bumps and wheel spin (motor current or an IMU) and skip the affected sensing stops.
 
 ## License
