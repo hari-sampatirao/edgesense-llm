@@ -563,9 +563,9 @@ para("The CSI recordings, robot range logs and live-trial decision logs are open
      "github.com/hari-sampatirao/edgesense-llm. All reported numbers are from real measurements; no data were "
      "fabricated or simulated. A preprint of this work is available on SSRN {preprint}.")
 h1("Acknowledgment", numbered=False)
-para("[[AI-use disclosure, wording to be confirmed by the author: Portions of the analysis code, firmware changes and "
-     "manuscript text were drafted with the assistance of Claude (Anthropic), an AI assistant; the author designed the "
-     "study, carried out all experiments, verified all results, and takes full responsibility for the content.]]")
+para("AI-use disclosure: Portions of the analysis code, firmware changes and manuscript text were drafted with the "
+     "assistance of AI. The author designed the study, carried out all experiments, verified all results, and takes "
+     "full responsibility for the content.")
 
 # ======================================================================== references, in order of first citation
 h1("References", numbered=False)
