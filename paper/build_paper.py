@@ -4,6 +4,7 @@ Every number below comes from results/ and docs/notebook/ (no invented values). 
 highlighted in yellow and must be filled from Session 3 (live trials) and the cloud-LLM baseline.
 """
 import os
+import sys
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -17,6 +18,10 @@ FIG = os.path.join(HERE, "figures")
 MEDIA = os.environ.get("EDGESENSE_MEDIA", os.path.expanduser(os.path.join("~", "Desktop", "Hari_AIML_expt",
                                                                            "EdgeSense-LLM", "media")))
 OUT = os.path.join(HERE, "EdgeSense-LLM_Technical_Paper_DRAFT.docx")
+# --ieee-notice: SSRN revision after submission to IEEE Sensors Journal (IEEE preprint policy requires this notice)
+IEEE_NOTICE = "--ieee-notice" in sys.argv
+if IEEE_NOTICE:
+    OUT = os.path.join(HERE, "EdgeSense-LLM_SSRN_IEEE_notice.docx")
 
 doc = Document()
 sec = doc.sections[0]
@@ -121,6 +126,16 @@ def h2(t):
 
 
 # ---------------------------------------------------------------- title block
+if IEEE_NOTICE:
+    n = para("This work has been submitted to the IEEE for possible publication. Copyright may be transferred without "
+             "notice, after which this version may no longer be accessible.", italic=True, size=9.5,
+             align=WD_ALIGN_PARAGRAPH.CENTER, after=12)
+    bdr = OxmlElement("w:pBdr")
+    for side in ("top", "bottom"):
+        e = OxmlElement(f"w:{side}")
+        e.set(qn("w:val"), "single"); e.set(qn("w:sz"), "4"); e.set(qn("w:space"), "4"); e.set(qn("w:color"), "666666")
+        bdr.append(e)
+    n._p.get_or_add_pPr().append(bdr)
 para("EdgeSense-LLM: Wi-Fi Sensing and an Edge LLM in a Mobile-Robot Safety Loop", bold=True, size=15, align=WD_ALIGN_PARAGRAPH.CENTER, after=8)
 para("Hari Prasad Sampatirao", size=11.5, align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
 para("Walsh College, Troy, Michigan", size=10.5, align=WD_ALIGN_PARAGRAPH.CENTER, after=0)
