@@ -29,11 +29,18 @@ plt.rcParams.update({
 })
 
 
+COL = "--col" in sys.argv   # IEEE single-column versions (3.5 in wide), written as <name>_col.png/pdf
+if COL:
+    plt.rcParams.update({"font.size": 7, "legend.fontsize": 6.5, "axes.titlesize": 7.5, "axes.labelsize": 7,
+                         "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "figure.dpi": 300})
+
+
 class A:  # window settings, same as the frozen evaluation
     win, step, guard = 1.0, 0.5, 2.0
 
 
 def save(fig, name):
+    name = name + ("_col" if COL else "")
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, f"{name}.{ext}"))
     plt.close(fig)
@@ -52,19 +59,25 @@ def fig_geometry():
         for f in ("amp", "rssi"):
             for lab in ("cross_stop", "walk_stop"):
                 vals[f][lab].append(np.median([w[f] for w in ws if w["label"] == lab]) / idle[f])
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.7), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 2.3) if COL else (6.6, 2.7), sharey=True)
     x = np.arange(len(setups))
     for ax, f, title in zip(axes, ("amp", "rssi"), ("CSI amplitude motion score", "RSSI variation")):
         ax.bar(x - 0.19, vals[f]["cross_stop"], 0.36, color=BLUE, label="crossing between car and board T")
         ax.bar(x + 0.19, vals[f]["walk_stop"], 0.36, color=ORANGE, label="walking around the car (~3 ft)")
         ax.axhline(1.0, color=INK2, lw=0.8, ls="--")
         ax.set_xticks(x, [s for s, _ in setups])
-        ax.set_title(title, fontsize=9, loc="left")
+        ax.set_title(title.replace("CSI amplitude motion score", "CSI amplitude") if COL else title,
+                     fontsize=7.5 if COL else 9, loc="left")
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("ratio to standing still (dashed = 1)")
+    axes[0].set_ylabel("ratio to standing still" if COL else "ratio to standing still (dashed = 1)")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, fontsize=7.5, bbox_to_anchor=(0.5, -0.06))
-    fig.subplots_adjust(bottom=0.27)
+    if COL:
+        l = ["crossing between car and board T", "walking around the car (~3 ft)"]
+        fig.legend(h, l, loc="lower center", ncol=1, fontsize=6.5, bbox_to_anchor=(0.5, -0.02))
+        fig.subplots_adjust(bottom=0.33)
+    else:
+        fig.legend(h, l, loc="lower center", ncol=2, fontsize=7.5, bbox_to_anchor=(0.5, -0.06))
+        fig.subplots_adjust(bottom=0.27)
     save(fig, "fig_geometry")
     return vals
 
@@ -75,7 +88,7 @@ def fig_timeline():
     s = ego_eval.load(os.path.join(SESS, sid))
     ws = ego_eval.windows(s, A.win, A.step, 0.0)
     t0 = s["phases"][0][0]
-    fig, (ax, tr) = plt.subplots(2, 1, figsize=(6.6, 2.7), sharex=True, gridspec_kw={"height_ratios": [4, 1]})
+    fig, (ax, tr) = plt.subplots(2, 1, figsize=(3.5, 2.2) if COL else (6.6, 2.7), sharex=True, gridspec_kw={"height_ratios": [4, 1]})
     t = np.array([w["t"] - t0 for w in ws])
     y = np.array([w["rssi"] for w in ws])
     gap = np.flatnonzero(np.diff(t) > 1.0) + 1      # unscored transitions: break the line, don't bridge them
@@ -98,8 +111,9 @@ def fig_timeline():
     tr.set_ylim(0, 2)
     tr.grid(False)
     tr.set_xlabel("time in recording (s)")
-    ax.set_title("Recording F2: the car's own motion raises RSSI variation more than a person does",
-                 fontsize=9, loc="left")
+    if not COL:  # in the IEEE version the caption carries this
+        ax.set_title("Recording F2: the car's own motion raises RSSI variation more than a person does",
+                     fontsize=9, loc="left")
     save(fig, "fig_timeline_f2")
 
 
@@ -114,22 +128,28 @@ def fig_ego_results():
             ("rssi_single", "RSSI std, one idle level"), ("rssi_ego", "RSSI std, per drive state"),
             ("logreg", "Logistic regression"), ("llm", "LLM 7B"), ("llm_ego", "LLM 7B + drive state"),
             ("gem", "Cloud LLM (Gemini)"), ("gem_ego", "Cloud LLM + drive state")]
-    fig, ax = plt.subplots(figsize=(6.6, 3.3))
+    if COL:
+        rows = [(k, n.replace("Amplitude", "Ampl.").replace(", one idle level (current)", ", one idle")
+                 .replace(", one idle level", ", one idle").replace("per drive state", "per state")
+                 .replace("Logistic regression", "Logistic regr.").replace("Cloud LLM (Gemini)", "Gemini (cloud)")
+                 .replace("Cloud LLM", "Gemini")
+                 .replace(" + drive state", " + state")) for k, n in rows]
+    fig, ax = plt.subplots(figsize=(3.5, 3.0) if COL else (6.6, 3.3))
     y = np.arange(len(rows))[::-1]
     stop = [r[k]["test"]["bal_stop"] for k, _ in rows]
     move = [r[k]["test"]["bal_move"] for k, _ in rows]
     ax.barh(y + 0.19, stop, 0.36, color=BLUE, label="car stopped")
     ax.barh(y - 0.19, move, 0.36, color=ORANGE, label="car moving")
     for yy, v in zip(y, stop):
-        ax.text(v + 0.8, yy + 0.19, f"{v:.0f}", va="center", fontsize=7.5, color=INK)
+        ax.text(v + 0.8, yy + 0.19, f"{v:.0f}", va="center", fontsize=6 if COL else 7.5, color=INK)
     ax.axvline(50, color=INK2, lw=0.8, ls="--")
     ax.text(50.5, -0.75, "chance", color=INK2, fontsize=7.5)
     ax.set_ylim(-1.0, len(rows) - 0.4)
     ax.set_yticks(y, [n for _, n in rows])
     ax.set_xlim(40, 85)
-    ax.set_xlabel("balanced accuracy on held-out recordings F3+F4 (%)")
+    ax.set_xlabel("balanced accuracy, held-out F3+F4 (%)" if COL else "balanced accuracy on held-out recordings F3+F4 (%)")
     ax.grid(axis="y", visible=False)
-    ax.legend(loc="lower right", fontsize=7.5)
+    ax.legend(loc="lower right", fontsize=6.5 if COL else 7.5)
     save(fig, "fig_ego_results")
 
 
