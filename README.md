@@ -2,7 +2,7 @@
 
 **Wi-Fi Sensing and an Edge LLM in a Mobile-Robot Safety Loop**
 
-Paper (SSRN preprint): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7769658
+Paper (SSRN preprint): https://doi.org/10.2139/ssrn.7769658
 Dataset (Zenodo): https://doi.org/10.5281/zenodo.24669078
 
 A research prototype that asks: can Wi-Fi signals, read by cheap ESP32 boards, tell a small robot that a person is
@@ -63,8 +63,28 @@ server with an NVIDIA GPU running vLLM (Qwen2.5-7B-Instruct). Wiring: `docs/robo
 ## Status (2026-11-29)
 - All experiments done: offline evaluations (fixed and moving receiver), cloud-LLM baseline, edge power, and 30 live
   closed-loop trials.
-- Paper submitted to SSRN on 2026-11-29 (abstract ID 7769658, license CC BY); journal version to follow.
+- Paper published on SSRN (https://doi.org/10.2139/ssrn.7769658, CC BY); journal version to follow.
 - Next: detect the robot's own bumps and wheel spin (motor current or an IMU) and skip the affected sensing stops.
+
+## Citation
+```bibtex
+@misc{sampatirao2026edgesense,
+  author = {Sampatirao, Hari Prasad},
+  title  = {{EdgeSense-LLM}: Wi-Fi Sensing and an Edge {LLM} in a Mobile-Robot Safety Loop},
+  year   = {2026},
+  note   = {SSRN preprint},
+  doi    = {10.2139/ssrn.7769658}
+}
+
+@dataset{sampatirao2026edgesense_data,
+  author    = {Sampatirao, Hari Prasad},
+  title     = {{EdgeSense-LLM} dataset: {ESP32} Wi-Fi {CSI} recordings and live robot trials},
+  year      = {2026},
+  version   = {1.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24669078}
+}
+```
 
 ## License
 MIT, see `LICENSE`. `ESP32-CSI-Tool/` is based on Steven M. Hernandez's ESP32 CSI Tool (MIT, see `ESP32-CSI-Tool/LICENSE`).
