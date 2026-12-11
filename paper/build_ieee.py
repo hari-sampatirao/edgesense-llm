@@ -4,6 +4,9 @@ Same results as the SSRN preprint (paper/build_paper.py, doi:10.2139/ssrn.776965
 results/ (no invented values). Text in [[...]] is highlighted yellow and must be settled before submission.
 Figures: .venv-claude\\Scripts\\python.exe paper\\figures\\make_figures.py --col
          .venv-claude\\Scripts\\python.exe paper\\figures\\make_ieee_extras.py   (setup figure, graphical abstract)
+After building on the JSEN template, open the .docx in Word and upgrade it out of Word-2003 compatibility mode
+(PowerShell COM: $doc.SetCompatibilityMode(14 or 15); Save). The template is an old .doc, and the journal portal's
+"Build Reviewer PDF" hung on the compatibility-mode file with native equations.
 Citations are written {key} or {key1,key2} and numbered in order of first appearance (IEEE rule).
 Equations are LaTeX, converted to native Word equations via MathML (needs latex2mathml and Office's MML2OMML.XSL).
 """
