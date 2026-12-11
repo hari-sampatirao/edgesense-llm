@@ -1,4 +1,4 @@
-﻿"""Builds the IEEE Sensors Journal version of the EdgeSense-LLM paper (two-column Word, IEEE style).
+"""Builds the IEEE Sensors Journal version of the EdgeSense-LLM paper (two-column Word, IEEE style).
 Run from the EdgeSense-LLM folder:  .venv-claude\\Scripts\\python.exe paper\\build_ieee.py
 Same results as the SSRN preprint (paper/build_paper.py, doi:10.2139/ssrn.7769658); every number comes from
 results/ (no invented values). Text in [[...]] is highlighted yellow and must be settled before submission.
@@ -7,6 +7,7 @@ Figures: .venv-claude\\Scripts\\python.exe paper\\figures\\make_figures.py --col
 Citations are written {key} or {key1,key2} and numbered in order of first appearance (IEEE rule).
 Equations are LaTeX, converted to native Word equations via MathML (needs latex2mathml and Office's MML2OMML.XSL).
 """
+import copy
 import glob
 import os
 import re
@@ -18,7 +19,7 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Pt, RGBColor
 from lxml import etree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,18 +121,38 @@ def cite(text):
     return re.sub(r"\{([a-z0-9_]+(?:\s*,\s*[a-z0-9_]+)*)\}", num, text)
 
 
-doc = Document()
-sec = doc.sections[0]
-sec.page_width, sec.page_height = Inches(8.5), Inches(11)
-sec.top_margin, sec.bottom_margin = Inches(0.75), Inches(1.0)
-sec.left_margin = sec.right_margin = Inches(0.625)
+# The journal's own Word template ("Colorized Format JSEN", from template-selector.ieee.org, saved as .docx) is the
+# base: its page setup, styles, first-page header/footer, abstract box and unnumbered footnote are kept, and its
+# sample body is replaced. The template is IEEE's file and stays out of the repository (paper/ieee_submission/).
+TEMPLATE = os.environ.get("JSEN_TEMPLATE", os.path.join(HERE, "ieee_submission", "jsen_template.docx"))
+doc = Document(TEMPLATE)
+_body = doc.element.body
+_kids = list(_body.iterchildren())
+TITLE_P, AUTHORS_P, ABSTRACT_TBL, SEC1_END = _kids[0], _kids[1], _kids[2], _kids[4]
+_fn_run = next(r for r in _kids[6].iter(qn("w:r")) if r.find(qn("w:footnoteReference")) is not None)
+for el in _kids[5:]:
+    if el.tag != qn("w:sectPr"):
+        _body.remove(el)
+W14 = "http://schemas.microsoft.com/office/word/2010/wordml"
 
-normal = doc.styles["Normal"]
-normal.font.name = "Times New Roman"
-normal.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
-normal.font.size = Pt(10)
-pf = normal.paragraph_format
-pf.space_after, pf.space_before, pf.line_spacing = Pt(0), Pt(0), 1.0
+
+def _clear_runs(p):
+    for el in list(p):
+        if el.tag != qn("w:pPr"):
+            p.remove(el)
+
+
+def _run(p, text, italic=False, color=None):
+    r = etree.SubElement(p, qn("w:r"))
+    rpr = etree.SubElement(r, qn("w:rPr"))
+    if italic:
+        etree.SubElement(rpr, qn("w:i"))
+    if color:
+        etree.SubElement(rpr, qn("w:color")).set(qn("w:val"), color)
+    t = etree.SubElement(r, qn("w:t"))
+    t.text = text
+    t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    return r
 
 
 def omath(latex):
@@ -169,15 +190,20 @@ def add_runs(p, text, bold=False, italic=False, size=None, small_caps=False):
     return p
 
 
-def para(text="", align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=True, size=None, bold=False, italic=False,
-         before=0, after=0, keep=False):
-    p = doc.add_paragraph()
+def para(text="", align=None, indent=True, size=None, bold=False, italic=False,
+         before=None, after=None, keep=False, style=None):
+    """Body paragraph in the template's styles: PARA_Indent (first-line indent) or PARA (no indent)."""
+    p = doc.add_paragraph(style=style or ("PARA_Indent" if indent else "PARA"))
     add_runs(p, text, bold=bold, italic=italic, size=size)
-    p.alignment = align
+    if align is not None:
+        p.alignment = align
     f = p.paragraph_format
-    f.first_line_indent = Inches(0.14) if indent else None
-    f.space_before, f.space_after = Pt(before), Pt(after)
-    f.keep_with_next = keep
+    if before is not None:
+        f.space_before = Pt(before)
+    if after is not None:
+        f.space_after = Pt(after)
+    if keep:
+        f.keep_with_next = True
     return p
 
 
@@ -207,25 +233,32 @@ ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 _h = {"n": 0, "m": 0}
 
 
-def h1(t, numbered=True):
+def h1(t, numbered=True, style=None):
+    """Template heading: 'Heading 1' numbers itself (I., II., ...); unnumbered heads use 'Reference Head'."""
+    p = doc.add_paragraph(style=style or ("Heading 1" if numbered else "Reference Head"))
+    add_runs(p, t)
     if numbered:
-        t = f"{ROMAN[_h['n']]}. {t}"
         _h["n"] += 1
         _h["m"] = 0
-    p = doc.add_paragraph()
-    add_runs(p, t, small_caps=True)
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(8), Pt(4)
-    p.paragraph_format.keep_with_next = True
+    return p
 
 
 def h2(t):
-    t = f"{chr(65 + _h['m'])}. {t}"
+    """Template subheading: 'Heading 2' numbers itself (A., B., ...)."""
     _h["m"] += 1
-    p = doc.add_paragraph()
-    add_runs(p, t, italic=True)
-    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(4), Pt(2)
-    p.paragraph_format.keep_with_next = True
+    add_runs(doc.add_paragraph(style="Heading 2"), t)
+
+
+def dropcap_para(text):
+    """First paragraph of the paper as in the template: two-line drop cap, rest of the first word in small caps."""
+    cap = copy.deepcopy(_kids[7])  # the template's drop-cap frame paragraph
+    cap.find(qn("w:r")).find(qn("w:t")).text = text[0]
+    _body.find(qn("w:sectPr")).addprevious(cap)
+    first, rest = text[1:].split(" ", 1)
+    p = doc.add_paragraph(style="PARA")
+    p.add_run(first.upper()).font.small_caps = True
+    add_runs(p, " " + rest)
+    return p
 
 
 _fig = {"n": 0}
@@ -239,9 +272,54 @@ def figure(name, caption, width=COLW):
     pic.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pic.paragraph_format.space_before = Pt(6)
     pic.paragraph_format.keep_with_next = True
-    p = para(align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=False, after=8)
-    add_runs(p, f"Fig. {_fig['n']}. ", size=8)
-    add_runs(p, caption, size=8)
+    pic.paragraph_format.first_line_indent = Inches(0)
+    p = para(style="Figure Caption", after=8)
+    add_runs(p, f"Fig. {_fig['n']}. ")
+    add_runs(p, caption)
+    return pic, p
+
+
+def wide_float(fig):
+    """Put a page-wide figure (picture + caption) in a floating 1x1 table at the top of the page, as IEEE places
+    figures that span both columns; it is anchored to the next paragraph."""
+    t = doc.add_table(rows=1, cols=1)
+    cell = t.rows[0].cells[0]
+    cell.width = Inches(7.2)
+    cell._tc.remove(cell.paragraphs[0]._p)
+    for p in fig:
+        cell._tc.append(p._p)
+    tblPr = t._tbl.tblPr
+    pp = OxmlElement("w:tblpPr")
+    for k, v in (("leftFromText", "0"), ("rightFromText", "0"), ("topFromText", "0"), ("bottomFromText", "240"),
+                 ("vertAnchor", "margin"), ("horzAnchor", "margin"), ("tblpXSpec", "center"), ("tblpYSpec", "top")):
+        pp.set(qn("w:" + k), v)
+    sty = tblPr.find(qn("w:tblStyle"))
+    tblPr.insert(0 if sty is None else 1, pp)  # schema order: tblStyle, tblpPr, tblOverlap, ...
+    ov = OxmlElement("w:tblOverlap")
+    ov.set(qn("w:val"), "never")
+    pp.addnext(ov)
+    # exactly the text width (12240 - 2 x 936 twips), no cell margins, so no text squeezes in beside it
+    tw = tblPr.find(qn("w:tblW"))
+    if tw is None:
+        tw = OxmlElement("w:tblW")
+        tblPr.append(tw)
+    tw.set(qn("w:w"), "10368")
+    tw.set(qn("w:type"), "dxa")
+    lay = OxmlElement("w:tblLayout")
+    lay.set(qn("w:type"), "fixed")
+    mar = OxmlElement("w:tblCellMar")
+    for side in ("left", "right"):
+        m = OxmlElement("w:" + side)
+        m.set(qn("w:w"), "0")
+        m.set(qn("w:type"), "dxa")
+        mar.append(m)
+    look = tblPr.find(qn("w:tblLook"))
+    for el in (lay, mar):
+        if look is not None:
+            look.addprevious(el)
+        else:
+            tblPr.append(el)
+    t._tbl.tblGrid.find(qn("w:gridCol")).set(qn("w:w"), "10368")
 
 
 _tab = {"n": 0}
@@ -250,9 +328,7 @@ _tab = {"n": 0}
 def table(header, rows, caption, widths, size=7.5):
     _tab["n"] += 1
     for line, small in ((f"TABLE {ROMAN[_tab['n'] - 1]}", False), (caption, True)):
-        p = para(align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, keep=True, before=6 if not small else 0,
-                 after=3 if small else 0)
-        add_runs(p, line, size=8, small_caps=small)
+        para(line, style="Table Title", keep=True, before=0 if small else 6, after=3 if small else 0)
     t = doc.add_table(rows=1 + len(rows), cols=len(header))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -265,58 +341,76 @@ def table(header, rows, caption, widths, size=7.5):
             add_runs(cp, str(val), bold=(i == 0), size=size)
             cp.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
             cp.paragraph_format.keep_with_next = i < len(rows)
-    para(after=6)
+        trPr = t.rows[i]._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))  # a row never breaks across pages
+    para(indent=False, after=6)
 
 
-def two_columns():
-    """Start a continuous section with two IEEE columns (3.5 in, 0.25 in gap)."""
-    s = doc.add_section(WD_SECTION.CONTINUOUS)
-    cols = s._sectPr.find(qn("w:cols"))
-    if cols is None:
-        cols = OxmlElement("w:cols")
-        s._sectPr.append(cols)
-    cols.set(qn("w:num"), "2")
-    cols.set(qn("w:space"), "360")
+# ======================================================================== title block (template frames, one column)
+_clear_runs(TITLE_P)
+_run(TITLE_P, TITLE)
+_clear_runs(AUTHORS_P)
+_afr = AUTHORS_P.find(qn("w:pPr")).find(qn("w:framePr"))  # same frame as the title, so the name sits centred below it
+for _a in list(_afr.attrib):
+    del _afr.attrib[_a]
+_afr.set(qn("w:w"), "10080")
+_afr.set(qn("w:wrap"), "notBeside")
+_run(AUTHORS_P, "Hari Prasad Sampatirao")
+for bm in _kids[3].findall(qn("w:bookmarkStart")):
+    _kids[3].remove(bm)
 
+# Abstract box: the template's shaded cell holds the abstract, the floating graphical abstract, and the index terms
+_cell_ps = ABSTRACT_TBL.findall(qn("w:tr"))[1].find(qn("w:tc")).findall(qn("w:p"))
+_abs_p, _idx_p = _cell_ps[0], _cell_ps[-1]
+_abs_runs = _abs_p.findall(qn("w:r"))
+for el in list(_abs_p):
+    if el.tag not in (qn("w:pPr"),) and el not in _abs_runs[:3]:
+        _abs_p.remove(el)
+ABSTRACT = ("Wi-Fi channel state information (CSI) and received signal strength (RSSI) can reveal nearby people without cameras on very cheap receivers, but the signal depends strongly on antenna placement and on anything that moves, including the receiver itself. We study this sensing problem on a mobile robot and test whether an edge large language model (LLM) improves the resulting safety decisions. In the EdgeSense-LLM prototype, two ESP32 boards stream CSI to an edge server, where a threshold rule or a locally hosted 7B LLM returns GO, SLOW or PAUSE to the robot about ten times per second (40–55 ms network round trip; 0.5–0.9 s and about 16 J of GPU energy per LLM decision). With fixed boards, a tuned threshold detected motion as well as the LLM with fewer false alarms (2.6% vs 11.3%), and telling a person crossing the link from one walking nearby was near chance for every method. With the receiver on the robot, receiver height decided whether a person was visible at all, and the robot's own motion masked the person for every method, including local and cloud LLMs told the drive state (best 56% balanced accuracy while moving, against 76% for RSSI variation while stopped). A stop-and-sense policy built on these results detected 9 of 10 approaching persons in 20 live trials (95% CI 60–98%), 3–5 s after arrival, without false stops while driving undisturbed.")
+_run(_abs_p, ABSTRACT)
+GA = os.path.join(FIG, "graphical_abstract.png")
+_ga_rid, _ga_img = doc.part.get_or_add_image(GA)
+_shape = next(_abs_p.iter("{urn:schemas-microsoft-com:vml}shape"))
+_shape.find("{urn:schemas-microsoft-com:vml}imagedata").set(qn("r:id"), _ga_rid)
+_ga_w = 219.95
+_shape.set("style", re.sub(r"height:[0-9.]+pt", f"height:{_ga_w * _ga_img.px_height / _ga_img.px_width:.2f}pt",
+                           _shape.get("style")))
+_idx_runs = _idx_p.findall(qn("w:r"))
+for el in list(_idx_p):
+    if el.tag != qn("w:pPr") and el not in _idx_runs[:2]:
+        _idx_p.remove(el)
+_run(_idx_p, "Channel state information (CSI), device-free sensing, edge computing, ESP32, large language models (LLMs), mobile robots, received signal strength (RSSI), Wi-Fi sensing.")
 
-# ======================================================================== title block (one column)
-p = para(TITLE, align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, size=22, after=8)
-p = para("Hari Prasad Sampatirao", align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, size=11, after=2)
-para("Walsh College, Troy, MI 48083 USA (e-mail: hsampati@academic.walshcollege.edu; "
-     "ORCID: 0009-0001-6547-1650)", align=WD_ALIGN_PARAGRAPH.CENTER, indent=False, size=8, after=10)
+# Unnumbered first-page footnote (template's footnote 1): submission date, funding, affiliation
+_fn_part = next(r.target_part for r in doc.part.rels.values() if r.reltype.endswith("/footnotes"))
+_fn = etree.fromstring(_fn_part.blob)
+_note = next(f for f in _fn.findall(qn("w:footnote")) if f.get(qn("w:id")) == "1")
+_fn_ps = _note.findall(qn("w:p"))
+for q in _fn_ps[1:]:
+    _note.remove(q)
+_keep = [r for r in _fn_ps[0].findall(qn("w:r")) if r.find(qn("w:footnoteRef")) is not None
+         or r.find(qn("w:sym")) is not None][:1]
+for el in list(_fn_ps[0]):
+    if el.tag != qn("w:pPr") and el not in _keep:
+        _fn_ps[0].remove(el)
+_run(_fn_ps[0], "Manuscript submitted for review on December 10, 2026. This research received no external funding.")
+_p2 = etree.fromstring(etree.tostring(_fn_ps[0]))
+_clear_runs(_p2)
+_run(_p2, "H. P. Sampatirao is with Walsh College, Troy, MI 48083 USA (e-mail: hsampati@academic.walshcollege.edu).")
+_note.append(_p2)
+_fn_part._blob = etree.tostring(_fn, xml_declaration=True, encoding="UTF-8", standalone=True)
 
-p = para(indent=False, after=4)
-add_runs(p, "Abstract", bold=True, italic=True, size=9)
-add_runs(p, "—Wi-Fi channel state information (CSI) and received signal strength (RSSI) can reveal nearby "
-         "people without cameras on very cheap receivers, but the signal depends strongly on antenna placement and on "
-         "anything that moves, including the receiver itself. We study this sensing problem on a mobile robot and test "
-         "whether an edge large language model (LLM) improves the resulting safety decisions. In the EdgeSense-LLM "
-         "prototype, two ESP32 boards stream CSI to an edge server, where a threshold rule or a locally hosted 7B LLM "
-         "returns GO, SLOW or PAUSE to the robot about ten times per second (40–55 ms network round trip; "
-         "0.5–0.9 s and about 16 J of GPU energy per LLM decision). With fixed boards, a tuned threshold detected "
-         "motion as well as the LLM with fewer false alarms (2.6% vs 11.3%), and telling a person crossing the link "
-         "from one walking nearby was near chance for every method. With the receiver on the robot, receiver height "
-         "decided whether a person was visible at all, and the robot's own motion masked the person for every method, "
-         "including local and cloud LLMs told the drive state (best 56% balanced accuracy while moving, against 76% "
-         "for RSSI variation while stopped). A stop-and-sense policy built on these results detected 9 of 10 "
-         "approaching persons in 20 live trials (95% CI 60–98%), 3–5 s after arrival, without false stops while "
-         "driving undisturbed.", bold=True, size=9)
-p = para(indent=False, after=8)
-add_runs(p, "Index Terms", bold=True, italic=True, size=9)
-add_runs(p, "—Channel state information (CSI), device-free sensing, edge computing, ESP32, large language "
-         "models (LLMs), mobile robots, received signal strength (RSSI), Wi-Fi sensing.", bold=True, size=9)
-
-figure("fig_architecture.png", "EdgeSense-LLM architecture. Board T, fixed in the room, sends Wi-Fi packets to board "
+_f1 = figure("fig_architecture.png", "EdgeSense-LLM architecture. Board T, fixed in the room, sends Wi-Fi packets to board "
        "R on the robot, which measures CSI per packet and streams it with its ultrasonic range over UDP to the edge "
        "server; the threshold or LLM policy returns GO, SLOW or PAUSE about 9.5 times per second. Board R drives the "
        "L298N and reads the HC-SR04; the L298N's 5 V regulator powers board R and the sensor from two 18650 cells.",
        width=6.4)
-
-two_columns()
+# Fig. 1 spans both columns: a floating table at the top of a page, anchored before Section III-B (wide_float)
 
 # ======================================================================== I
-h1("Introduction")
-para("Robots that share homes and workplaces with people need to know when someone is nearby. Cameras do this well "
+_hp = h1("Introduction")
+_hp._p.insert(1, _fn_run)
+dropcap_para("Robots that share homes and workplaces with people need to know when someone is nearby. Cameras do this well "
      "but raise privacy concerns and fail in the dark, and radar or lidar add cost. Wi-Fi channel state information "
      "(CSI), the per-subcarrier amplitude and phase that a receiver estimates for every packet, changes when people "
      "move and is available on receivers that cost a few dollars, such as the ESP32. Most CSI sensing work keeps the "
@@ -383,7 +477,8 @@ para("Board T, an ESP32 DevKit V1, transmits about 100 small Wi-Fi packets per s
 figure("fig_setup_col.png", "(a) The robot: ultrasonic sensor at the front, L298N driver, breadboard with the echo "
        "divider, board R at the right edge, 18650 cells at the rear. (b) Test geometry of the moving-receiver "
        "recordings and live trials, top view, not to scale. Board T lay on the floor; its distance to the robot was "
-       "varied between recordings.")
+       "varied between recordings.", width=3.1)
+wide_float(_f1)
 h2("Firmware and Safety Layers")
 para("Board R forwards each CSI line with a sequence number and its microsecond timestamp over UDP (port 5005) and "
      "receives decisions on port 5006. A 10 Hz robot task reads the ultrasonic range, applies the motor command and "
@@ -574,11 +669,64 @@ h1("References", numbered=False)
 unused = [k for k in REFS if k not in _order]
 if unused:
     raise SystemExit(f"references never cited: {unused}")
-for i, k in enumerate(_order, 1):
-    p = para(indent=False, after=1)
-    p.paragraph_format.left_indent = Inches(0.25)
-    p.paragraph_format.first_line_indent = Inches(-0.25)
-    add_runs(p, f"[{i}]\t{REFS[k]}", size=8)
+for k in _order:
+    add_runs(doc.add_paragraph(style="References"), REFS[k])  # the style numbers them [1], [2], ...
+
+# ======================================================================== author biography (template format, no photo)
+BIO = (" is with Walsh College, Troy, MI, USA. His research interests include Wi-Fi sensing, edge AI, large "
+       "language models and robotics.")
+p = para(style="Figure Caption", before=12)
+r = p.add_run("Hari Prasad Sampatirao")
+r.bold, r.font.name = True, "Helvetica"
+r.font.color.rgb = RGBColor(0x00, 0x43, 0x93)
+add_runs(p, BIO)
+for r in p.runs[1:]:
+    r.font.name = "Helvetica"
+
+
+# ======================================================================== running heads (the template's are static text)
+def _page_field(p):
+    for typ, txt in (("begin", None), (None, " PAGE "), ("separate", None), (None, "1"), ("end", None)):
+        r = etree.SubElement(p, qn("w:r"))
+        if typ:
+            etree.SubElement(r, qn("w:fldChar")).set(qn("w:fldCharType"), typ)
+        elif txt == " PAGE ":
+            t = etree.SubElement(r, qn("w:instrText"))
+            t.text = txt
+            t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        else:
+            etree.SubElement(r, qn("w:t")).text = txt
+
+
+def _running_head(hdr, model_xml, odd):
+    """Copy the template's running-head paragraph (style, green rule, tab stop) and set our text + a PAGE field."""
+    model = etree.fromstring(model_xml).find(qn("w:p"))
+    for el in list(hdr._element):
+        hdr._element.remove(el)
+    p = copy.deepcopy(model)
+    _clear_runs(p)
+    if odd:
+        _run(p, "Sampatirao: " + TITLE)
+        etree.SubElement(etree.SubElement(p, qn("w:r")), qn("w:tab"))
+        _page_field(p)
+    else:
+        _page_field(p)
+        etree.SubElement(etree.SubElement(p, qn("w:r")), qn("w:tab"))
+        _run(p, "IEEE SENSORS JOURNAL, VOL. XX, NO. XX, MONTH X, XXXX")
+    hdr._element.append(p)
+
+
+_hdr_xml = {r.target_part.partname.split("/")[-1]: r.target_part.blob for r in doc.part.rels.values()
+            if r.reltype.endswith("/header")}
+doc.settings.odd_and_even_pages_header_footer = True
+_last = doc.sections[-1]
+_running_head(_last.header, _hdr_xml["header3.xml"], odd=True)
+_last.even_page_header.is_linked_to_previous = False
+_running_head(_last.even_page_header, _hdr_xml["header2.xml"], odd=False)
+_last.even_page_footer.is_linked_to_previous = False
+for p in _last.even_page_footer.paragraphs:
+    for r in p.runs:
+        r.text = ""
 
 doc.core_properties.author = "Hari Prasad Sampatirao"
 doc.core_properties.title = TITLE
