@@ -728,6 +728,26 @@ for p in _last.even_page_footer.paragraphs:
     for r in p.runs:
         r.text = ""
 
+# Drop template leftovers (sample photos, OLE object, unused headers/footers, links) that nothing references any
+# more; they made the file ~2 MB and slowed the journal portal's Word-to-PDF conversion.
+_xml = etree.tostring(doc.element).decode()
+_DROP = ("/image", "/header", "/footer", "/oleObject", "/hyperlink", "/package")
+for _rid, _rel in list(doc.part.rels.items()):
+    if _rel.reltype.endswith(_DROP) and f'"{_rid}"' not in _xml:
+        del doc.part.rels[_rid]
+
+# The template's header logo is a 640 KB photo for a 1.3 in wide mark; re-save it at 600 px.
+from io import BytesIO
+from PIL import Image
+for _rel in doc.sections[0].header.part.rels.values():
+    _ip = _rel.target_part if _rel.reltype.endswith("/image") else None
+    if _ip is not None and len(_ip.blob) > 200_000:
+        _im = Image.open(BytesIO(_ip.blob)).convert("RGB")
+        _im.thumbnail((600, 600))
+        _buf = BytesIO()
+        _im.save(_buf, "JPEG", quality=90)
+        _ip._blob = _buf.getvalue()
+
 doc.core_properties.author = "Hari Prasad Sampatirao"
 doc.core_properties.title = TITLE
 doc.save(OUT)
